@@ -154,7 +154,7 @@
       border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);overflow:hidden
     }
     .tabs{
-      display:grid;grid-template-columns:1fr 1fr;padding:8px;background:#f0f4fa;border-bottom:1px solid var(--line)
+      display:grid;grid-template-columns:repeat(3,1fr);padding:8px;background:#f0f4fa;border-bottom:1px solid var(--line)
     }
     .tab-btn{
       border:0;background:transparent;color:var(--muted);padding:15px 18px;border-radius:18px;
@@ -298,6 +298,18 @@
     .footer-brand{display:flex;align-items:center;gap:9px}
     .footer-brand img{width:34px;height:34px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
 
+
+    .cleanup-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+    .compare-box{border:1px solid var(--line);border-radius:20px;background:#f8fafd;padding:14px;min-height:320px}
+    .compare-box h4{margin:0 0 10px;font-size:13px;color:var(--kip-navy)}
+    .compare-stage{min-height:270px;border-radius:14px;background:#eef2f7;display:grid;place-items:center;overflow:hidden;border:1px solid #e3e9f2}
+    .compare-stage img,.compare-stage canvas{max-width:100%;max-height:520px;object-fit:contain;background:white}
+    .range-row{grid-column:1/-1}
+    .range-wrap{display:flex;align-items:center;gap:12px}
+    .range-wrap input[type="range"]{flex:1;accent-color:var(--kip-navy)}
+    .range-value{min-width:58px;text-align:center;padding:8px 10px;border-radius:10px;background:#eef4ff;color:var(--kip-navy);font-size:12px;font-weight:900}
+    .cleanup-note{margin-top:12px;padding:11px 12px;border-radius:13px;background:var(--cream);color:#72531e;font-size:11px;line-height:1.55;border:1px solid #f0e0bd}
+
     .loader{
       width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:white;
       border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-2px;animation:spin .8s linear infinite
@@ -309,6 +321,7 @@
       .hero-card{min-height:260px}
       .tool-grid{grid-template-columns:1fr}
       .trust-strip{grid-template-columns:1fr}
+      .cleanup-layout{grid-template-columns:1fr}
       .topbar{position:relative;top:0}
     }
     @media (max-width:620px){
@@ -386,6 +399,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="imagesToPdf">Images → PDF</button>
         <button class="tab-btn" data-tab="pdfToImages">PDF → Images</button>
+        <button class="tab-btn" data-tab="backgroundToWhite">Background → White</button>
       </div>
 
       <!-- IMAGES TO PDF -->
@@ -560,6 +574,119 @@
           </aside>
         </div>
       </section>
+
+      <!-- BACKGROUND TO WHITE -->
+      <section class="panel" id="backgroundToWhite">
+        <div class="section-title">
+          <div>
+            <h3>Clean a page background to white</h3>
+            <p>Useful for worksheets, scanned pages, screenshots, and generated materials with off-white or tinted backgrounds.</p>
+          </div>
+          <div class="step">03</div>
+        </div>
+
+        <div class="dropzone" id="cleanupDropzone">
+          <div class="drop-icon">◫</div>
+          <strong>Drop an image here</strong>
+          <p>PNG, JPG, JPEG, or WEBP · processed locally in your browser</p>
+          <button class="browse-btn" id="cleanupBrowseBtn">Choose Image</button>
+          <input id="cleanupInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+
+        <div class="cleanup-layout">
+          <div class="compare-box">
+            <h4>Original</h4>
+            <div class="compare-stage">
+              <div class="empty" id="cleanupOriginalEmpty">Original image preview</div>
+              <img id="cleanupOriginalImg" alt="Original image preview" style="display:none">
+            </div>
+          </div>
+
+          <div class="compare-box">
+            <h4>White Background Preview</h4>
+            <div class="compare-stage">
+              <div class="empty" id="cleanupResultEmpty">Cleaned image preview</div>
+              <canvas id="cleanupCanvas" style="display:none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="tool-grid">
+          <div class="card">
+            <div class="card-head">
+              <h4>Cleanup Controls</h4>
+              <small>Optimized for document images</small>
+            </div>
+            <div class="card-body">
+              <div class="settings">
+                <div class="field range-row">
+                  <label>Whiten Threshold</label>
+                  <div class="range-wrap">
+                    <input id="whitenThreshold" type="range" min="145" max="250" value="220">
+                    <div class="range-value" id="whitenThresholdValue">220</div>
+                  </div>
+                </div>
+
+                <div class="field range-row">
+                  <label>Background Strength</label>
+                  <div class="range-wrap">
+                    <input id="whitenStrength" type="range" min="0" max="100" value="100">
+                    <div class="range-value" id="whitenStrengthValue">100%</div>
+                  </div>
+                </div>
+
+                <div class="checkrow">
+                  <div>
+                    <strong>Preserve dark text & artwork</strong>
+                    <span>Only light pixels are pushed toward white</span>
+                  </div>
+                  <label class="switch">
+                    <input id="preserveDark" type="checkbox" checked>
+                    <i></i>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <label>Download Format</label>
+                  <select id="cleanupFormat">
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>JPEG Quality</label>
+                  <select id="cleanupJpegQuality">
+                    <option value="0.90">90%</option>
+                    <option value="0.95" selected>95%</option>
+                    <option value="1">100%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="cleanup-note">
+                Best for document-style images. It turns light/off-white areas toward pure white while protecting darker text, logos, illustrations, and borders.
+              </div>
+            </div>
+          </div>
+
+          <aside class="card">
+            <div class="card-head">
+              <h4>Export</h4>
+              <small>No upload required</small>
+            </div>
+            <div class="card-body">
+              <div class="actions">
+                <button class="primary-btn" id="applyCleanupBtn" disabled>Apply White Background</button>
+                <button class="secondary-btn" id="downloadCleanupBtn" disabled>Download Image</button>
+                <button class="ghost-btn" id="resetCleanupBtn" disabled>Reset</button>
+              </div>
+              <div class="status" id="cleanupStatus"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
     </main>
 
     <section class="trust-strip">
@@ -1068,6 +1195,169 @@
       "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
     })[c]);
   }
+
+
+  // ============================================================
+  // BACKGROUND -> WHITE
+  // ============================================================
+  const cleanupInput = $("#cleanupInput");
+  const cleanupDropzone = $("#cleanupDropzone");
+  const cleanupOriginalImg = $("#cleanupOriginalImg");
+  const cleanupOriginalEmpty = $("#cleanupOriginalEmpty");
+  const cleanupCanvas = $("#cleanupCanvas");
+  const cleanupResultEmpty = $("#cleanupResultEmpty");
+  const cleanupStatus = $("#cleanupStatus");
+  const applyCleanupBtn = $("#applyCleanupBtn");
+  const downloadCleanupBtn = $("#downloadCleanupBtn");
+  const resetCleanupBtn = $("#resetCleanupBtn");
+  const whitenThreshold = $("#whitenThreshold");
+  const whitenThresholdValue = $("#whitenThresholdValue");
+  const whitenStrength = $("#whitenStrength");
+  const whitenStrengthValue = $("#whitenStrengthValue");
+
+  let cleanupFile = null;
+  let cleanupImg = null;
+  let cleanupResultBlob = null;
+
+  $("#cleanupBrowseBtn").addEventListener("click", () => cleanupInput.click());
+
+  setupDropzone(cleanupDropzone, cleanupInput, files => {
+    const file = files.find(f => /^image\/(png|jpeg|webp)$/.test(f.type));
+    if (!file){
+      showStatus(cleanupStatus, "Please select a PNG, JPG, JPEG, or WEBP image.", "err");
+      return;
+    }
+    loadCleanupImage(file);
+  });
+
+  async function loadCleanupImage(file){
+    try{
+      cleanupFile = file;
+      const src = await fileToDataURL(file);
+      cleanupImg = await loadImage(src);
+      cleanupOriginalImg.src = src;
+      cleanupOriginalImg.style.display = "block";
+      cleanupOriginalEmpty.style.display = "none";
+      cleanupCanvas.style.display = "none";
+      cleanupResultEmpty.style.display = "block";
+      cleanupResultBlob = null;
+      applyCleanupBtn.disabled = false;
+      resetCleanupBtn.disabled = false;
+      downloadCleanupBtn.disabled = true;
+      showStatus(cleanupStatus, `Image loaded · ${cleanupImg.naturalWidth} × ${cleanupImg.naturalHeight}px · ${formatBytes(file.size)}`, "info");
+    }catch(err){
+      console.error(err);
+      showStatus(cleanupStatus, "Could not open this image.", "err");
+    }
+  }
+
+  whitenThreshold.addEventListener("input", () => {
+    whitenThresholdValue.textContent = whitenThreshold.value;
+  });
+
+  whitenStrength.addEventListener("input", () => {
+    whitenStrengthValue.textContent = `${whitenStrength.value}%`;
+  });
+
+  function cleanBackgroundToWhite(img){
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    cleanupCanvas.width = w;
+    cleanupCanvas.height = h;
+
+    const ctx = cleanupCanvas.getContext("2d", {willReadFrequently:true});
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(img,0,0,w,h);
+
+    const imageData = ctx.getImageData(0,0,w,h);
+    const data = imageData.data;
+    const threshold = Number(whitenThreshold.value);
+    const strength = Number(whitenStrength.value) / 100;
+    const preserve = $("#preserveDark").checked;
+
+    for (let i=0; i<data.length; i+=4){
+      const r = data[i], g = data[i+1], b = data[i+2];
+      const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+      const chroma = Math.max(r,g,b) - Math.min(r,g,b);
+
+      if (lum >= threshold && chroma <= 60){
+        data[i]   = Math.round(r + (255-r)*strength);
+        data[i+1] = Math.round(g + (255-g)*strength);
+        data[i+2] = Math.round(b + (255-b)*strength);
+      } else if (!preserve && lum >= threshold - 25){
+        const factor = Math.max(0, Math.min(1, (lum-(threshold-25))/25)) * strength;
+        data[i]   = Math.round(r + (255-r)*factor);
+        data[i+1] = Math.round(g + (255-g)*factor);
+        data[i+2] = Math.round(b + (255-b)*factor);
+      }
+    }
+
+    ctx.putImageData(imageData,0,0);
+    cleanupCanvas.style.display = "block";
+    cleanupResultEmpty.style.display = "none";
+  }
+
+  applyCleanupBtn.addEventListener("click", async () => {
+    if (!cleanupImg) return;
+    const old = applyCleanupBtn.innerHTML;
+    applyCleanupBtn.disabled = true;
+    applyCleanupBtn.innerHTML = `<span class="loader"></span>Cleaning…`;
+    showStatus(cleanupStatus, "Converting light background areas toward pure white…", "info");
+
+    try{
+      await new Promise(r => setTimeout(r, 40));
+      cleanBackgroundToWhite(cleanupImg);
+
+      const format = $("#cleanupFormat").value;
+      const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+      const quality = format === "jpeg" ? Number($("#cleanupJpegQuality").value) : undefined;
+      cleanupResultBlob = await new Promise(res => cleanupCanvas.toBlob(res, mime, quality));
+
+      downloadCleanupBtn.disabled = false;
+      showStatus(cleanupStatus, `✓ White-background version is ready · ${formatBytes(cleanupResultBlob.size)}`, "ok");
+    }catch(err){
+      console.error(err);
+      showStatus(cleanupStatus, "Could not process this image.", "err");
+    }finally{
+      applyCleanupBtn.disabled = !cleanupImg;
+      applyCleanupBtn.innerHTML = old;
+    }
+  });
+
+  ["cleanupFormat","cleanupJpegQuality"].forEach(id => {
+    $("#"+id).addEventListener("change", () => {
+      if (cleanupResultBlob){
+        cleanupResultBlob = null;
+        downloadCleanupBtn.disabled = true;
+        showStatus(cleanupStatus, "Export setting changed. Apply the cleanup again before downloading.", "info");
+      }
+    });
+  });
+
+  downloadCleanupBtn.addEventListener("click", () => {
+    if (!cleanupResultBlob || !cleanupFile) return;
+    const format = $("#cleanupFormat").value;
+    const ext = format === "jpeg" ? "jpg" : "png";
+    downloadBlob(cleanupResultBlob, `${safeName(cleanupFile.name)}_white_background.${ext}`);
+  });
+
+  resetCleanupBtn.addEventListener("click", () => {
+    cleanupFile = null;
+    cleanupImg = null;
+    cleanupResultBlob = null;
+    cleanupOriginalImg.src = "";
+    cleanupOriginalImg.style.display = "none";
+    cleanupOriginalEmpty.style.display = "block";
+    cleanupCanvas.width = 1;
+    cleanupCanvas.height = 1;
+    cleanupCanvas.style.display = "none";
+    cleanupResultEmpty.style.display = "block";
+    applyCleanupBtn.disabled = true;
+    downloadCleanupBtn.disabled = true;
+    resetCleanupBtn.disabled = true;
+    clearStatus(cleanupStatus);
+  });
+
 
   // First paint
   renderImageList();
